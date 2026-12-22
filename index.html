@@ -1,0 +1,9 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Rahul Wallpaper</title>
+<style>body{margin:0;font-family:system-ui;background:#0f0a1f;color:#fff;padding:16px}h1{font-size:24px}.sub{color:#94a3b8;font-size:12px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}img{width:100%;aspect-ratio:9/16;object-fit:cover;border-radius:18px;background:#1e293b}button{width:100%;padding:14px;border:0;border-radius:14px;background:linear-gradient(90deg,#22d3ee,#a855f7);color:#fff;font-weight:700;margin-top:14px}</style></head>
+<body><h1>🖼️ Rahul Wallpaper</h1><div class="sub">Version: 22 Dec Details • നിങ്ങളുടെ wallpaper add ചെയ്യൂ</div>
+<button onclick="document.getElementById('file').click()">➕ എന്റെ Wallpaper Add ചെയ്യൂ</button>
+<input id="file" type="file" accept="image/*" multiple hidden>
+<div class="grid" id="grid"></div>
+<script>let db;const req=indexedDB.open('rahul-wallpaper',1);req.onupgradeneeded=()=>req.result.createObjectStore('imgs',{autoIncrement:true});req.onsuccess=()=>{db=req.result;load()};
+function load(){grid.innerHTML='';db.transaction('imgs').objectStore('imgs').openCursor().onsuccess=e=>{const c=e.target.result;if(!c)return;const img=document.createElement('img');img.src=URL.createObjectURL(c.value);const wrap=document.createElement('div');const d=document.createElement('div');d.style.cssText='font-size:12px;color:#cbd5e1;padding:6px 2px';img.onload=()=>{d.textContent=(c.value.name||'Wallpaper')+' • '+img.naturalWidth+'×'+img.naturalHeight+' • '+(c.value.size/1024).toFixed(0)+' KB'};img.onclick=()=>{const a=document.createElement('a');a.href=img.src;a.download=c.value.name||'rahul-wallpaper.jpg';a.click()};wrap.append(img,d);grid.append(wrap);c.continue()}}
+file.onchange=()=>{const tx=db.transaction('imgs','readwrite');[...file.files].forEach(f=>tx.objectStore('imgs').add(f));tx.oncomplete=load};</script></body></html>
