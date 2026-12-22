@@ -1,22 +1,863 @@
-<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Rahul Wallpaper</title><style>body{margin:0;font-family:system-ui;background:#0b0b12;color:#f8fafc;padding:16px 16px 100px}.app{max-width:480px;margin:auto}.top{display:flex;justify-content:space-between;align-items:center}.brand{font-size:20px;font-weight:700}.icon{background:#161622;border:1px solid #ffffff22;color:#fff;width:40px;height:40px;border-radius:50%}.search{background:#161622;border-radius:14px;padding:12px;margin:14px 0}.search input{background:none;border:0;color:#fff;width:90%;outline:none}.chips{display:flex;gap:8px;overflow-x:auto}.chip{background:#161622;color:#94a3b8;border:1px solid #ffffff22;padding:8px 16px;border-radius:999px}.chip.active{background:linear-gradient(135deg,#8b5cf6,#6366f1);color:#fff}.add{width:100%;padding:13px;border:0;border-radius:14px;background:linear-gradient(135deg,#8b5cf6,#6366f1);color:#fff;font-weight:600;margin:16px 0}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.card{position:relative;border-radius:16px;overflow:hidden;aspect-ratio:9/15;background:#161622}.card img{width:100%;height:100%;object-fit:cover}.fav{position:absolute;top:10px;right:10px;width:34px;height:34px;border-radius:50%;background:#0008;color:#fff;border:0}.badge{position:absolute;bottom:10px;left:10px;background:#0009;padding:4px 8px;border-radius:999px;font-size:11px}.view{display:none}.view.active{display:block}.nav{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);width:calc(100% - 32px);max-width:448px;background:#161622ee;border-radius:22px;display:grid;grid-template-columns:repeat(4,1fr);padding:8px}.nav button{background:none;border:0;color:#94a3b8}.nav button.active{color:#8b5cf6}.row{background:#161622;border-radius:18px;padding:16px;margin:10px 0;display:flex;justify-content:space-between}</style></head><body><div class="app">
-<section id="home" class="view active"><div class="top"><div class="brand">🖼️ Rahul Wallpaper</div><button class="icon" onclick="tab('settings')">⚙️</button></div><p style="color:#94a3b8;font-size:11px">Version: 22 Dec v3 Settings</p><div class="search">🔍 <input id="q" placeholder="Search wallpapers..." oninput="render()"></div><div class="chips" id="chips"></div><input type="file" id="up" accept="image/*" hidden onchange="upload(event)"><button class="add" onclick="up.click()">+ Add Wallpaper</button><div class="grid" id="grid"></div></section>
-<section id="fav" class="view"><h2>❤️ Favorites</h2><div class="grid" id="favGrid"></div></section>
-<section id="settings" class="view"><h2>Settings</h2>
-<div class="row"><span>🔗 Share</span><button onclick="navigator.share?navigator.share({title:'Rahul Wallpaper',url:location.href}):alert(location.href)">Share</button></div>
-<div class="row"><span>⭐ Rate</span><button onclick="alert('Thanks for rating 5★!')">Rate</button></div>
-<div class="row"><span>✉️ Contact</span><a href="mailto:rahulgnadh7@gmail.com" style="color:#38bdf8">Email</a></div>
-<div class="row"><span>🟢 Sign in with Google</span><button onclick="this.textContent='Signed in as Rahul'">Sign in</button></div>
-<div class="row"><span>✨ Seasonal theme</span><span>Christmas is on</span></div>
-<div class="row"><span>🌐 App language</span><select onchange="alert(this.value)"><option>Default</option><option>Malayalam</option><option>English</option></select></div>
-<div class="row"><span>🖌️ Material You</span><input type="checkbox"></div>
-<div class="row"><span>✨ Animations</span><input type="checkbox" checked></div>
-<div class="row"><span>📥 Saved To</span><span>Pictures/RahulWalls</span></div>
-<div class="row"><span>ℹ️ Community</span><span>›</span></div>
-<div class="row"><span>🎨 App Theme</span><button onclick="document.body.style.background=document.body.style.background=='rgb(241, 245, 249)'?'#0b0b12':'#f1f5f9'">Dark / Light</button></div><div class="row"><span>🌙 AMOLED Black</span><input type="checkbox" onchange="document.body.style.background=this.checked?'#000':'#0b0b12'"></div><div class="row"><span>🔔 Notifications</span><input type="checkbox" checked></div><div class="row"><span>📶 Wi-Fi Only Download</span><input type="checkbox"></div><div class="row"><span>📱 Rahul Wallpaper</span><span>v3.3.4</span></div><p style="text-align:center;color:#94a3b8">© 2026 Rahul Wallpaper</p></section></div>
-<nav class="nav"><button class="active" onclick="tab('home',this)">🏠<br>Home</button><button onclick="tab('home',this)">🧭<br>Explore</button><button onclick="tab('fav',this)">❤️<br>Favorites</button><button onclick="tab('settings',this)">⚙️<br>Settings</button></nav>
-<script>const DEF=[{id:1,title:"Green Road",cat:"Nature",res:"4K",url:"https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=600"},{id:2,title:"Abstract Wave",cat:"Abstract",res:"4K",url:"https://images.unsplash.com/photo-1557683316-973673baf926?w=600"},{id:3,title:"Night Lights",cat:"Dark",res:"2K",url:"https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=600"},{id:4,title:"Blue Art",cat:"Art",res:"2K",url:"https://images.unsplash.com/photo-1579783902614-a3fb3927b6a5?w=600"}];let walls=JSON.parse(localStorage.getItem("rw_walls")||"null")||DEF,favs=JSON.parse(localStorage.getItem("rw_favs")||"[]"),cat="All";
-function tab(id,b){document.querySelectorAll(".view").forEach(v=>v.classList.remove("active"));document.getElementById(id).classList.add("active");if(b){document.querySelectorAll(".nav button").forEach(x=>x.classList.remove("active"));b.classList.add("active")}render()}
-function card(w){return `<div class="card"><img src="${w.url}"><button class="fav" onclick="fav(${w.id})">${favs.includes(w.id)?"♥":"♡"}</button><div class="badge">${w.res}</div></div>`}
-function fav(id){favs=favs.includes(id)?favs.filter(x=>x!=id):[...favs,id];localStorage.setItem("rw_favs",JSON.stringify(favs));render()}
-function render(){chips.innerHTML=["All","Nature","Abstract","Dark","Art"].map(c=>`<button class="chip ${cat==c?"active":""}" onclick="cat='${c}';render()">${c}</button>`).join("");grid.innerHTML=walls.filter(w=>(cat=="All"||w.cat==cat)&&w.title.toLowerCase().includes(q.value.toLowerCase())).map(card).join("");favGrid.innerHTML=walls.filter(w=>favs.includes(w.id)).map(card).join("")||"<p>No favorites yet</p>"}
-function upload(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{walls.unshift({id:Date.now(),title:f.name,cat:"All",res:"Custom",url:r.result});localStorage.setItem("rw_walls",JSON.stringify(walls));render()};r.readAsDataURL(f)}render();</script></body></html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rahul Wallpaper</title>
+  <style>
+    :root {
+      --bg: #0b0b12;
+      --surface: #161622;
+      --surface-2: #1f1f2e;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #8b5cf6;
+      --accent-2: #6366f1;
+      --border: rgba(255, 255, 255, 0.08);
+      --radius: 18px;
+      --trans: 0.25s ease;
+    }
+
+    body.theme-light {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-2: #e2e8f0;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: rgba(15, 23, 42, 0.08);
+    }
+
+    body.theme-amoled {
+      --bg: #000000;
+      --surface: #0a0a0a;
+      --surface-2: #141414;
+      --border: rgba(255, 255, 255, 0.12);
+    }
+
+    body.no-anim * {
+      transition: none !important;
+      animation: none !important;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: 92px;
+      transition: background var(--trans), color var(--trans);
+    }
+
+    .app-container {
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    /* Header */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 20px;
+      font-weight: 700;
+    }
+
+    .brand-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #22c55e, #3b82f6, #8b5cf6);
+      display: grid;
+      place-items: center;
+      font-size: 16px;
+    }
+
+    .icon-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      font-size: 18px;
+      transition: transform var(--trans), background var(--trans);
+    }
+
+    .icon-btn:active { transform: scale(0.94); }
+
+    /* Search & Filters */
+    .search-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+    }
+
+    .search-box input {
+      background: transparent;
+      border: none;
+      outline: none;
+      color: var(--text);
+      width: 100%;
+      font-size: 14px;
+    }
+
+    .chips {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 14px;
+      scrollbar-width: none;
+    }
+
+    .chips::-webkit-scrollbar { display: none; }
+
+    .chip {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all var(--trans);
+    }
+
+    .chip.active {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #fff;
+      border-color: transparent;
+    }
+
+    /* Add Wallpaper Button */
+    .add-btn {
+      width: 100%;
+      padding: 13px;
+      border: none;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #8b5cf6, #6366f1);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-bottom: 18px;
+      box-shadow: 0 8px 20px rgba(139, 92, 246, 0.25);
+      transition: transform var(--trans), opacity var(--trans);
+    }
+
+    .add-btn:active { transform: scale(0.98); opacity: 0.92; }
+
+    /* Wallpaper Grid */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .card {
+      position: relative;
+      border-radius: 16px;
+      overflow: hidden;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      aspect-ratio: 9 / 15;
+    }
+
+    .card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .fav-btn {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid rgba(255,255,255,0.2);
+      background: rgba(0, 0, 0, 0.45);
+      backdrop-filter: blur(8px);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      font-size: 16px;
+    }
+
+    .fav-btn.liked { color: #f43f5e; }
+
+    .badge {
+      position: absolute;
+      bottom: 10px;
+      left: 10px;
+      background: rgba(0, 0, 0, 0.55);
+      backdrop-filter: blur(8px);
+      color: #f8fafc;
+      font-size: 11px;
+      padding: 4px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.12);
+    }
+
+    /* Views */
+    .view { display: none; }
+    .view.active { display: block; }
+
+    /* Settings Page */
+    .settings-header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .settings-header h1 {
+      font-size: 24px;
+      font-weight: 700;
+    }
+
+    .quick-pills {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .pill-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 12px 8px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+
+    .pill-share { background: rgba(34, 197, 94, 0.14); color: #4ade80; border-color: rgba(34, 197, 94, 0.25); }
+    .pill-rate { background: rgba(234, 179, 8, 0.14); color: #facc15; border-color: rgba(234, 179, 8, 0.25); }
+    .pill-contact { background: rgba(56, 189, 248, 0.14); color: #38bdf8; border-color: rgba(56, 189, 248, 0.25); }
+
+    .google-btn {
+      width: 100%;
+      padding: 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(139, 92, 246, 0.55);
+      background: linear-gradient(135deg, rgba(139, 92, 246, 0.15), rgba(99, 102, 241, 0.08));
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      cursor: pointer;
+      margin-bottom: 22px;
+    }
+
+    .section-title {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin: 0 0 8px 6px;
+    }
+
+    .settings-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 6px 14px;
+      margin-bottom: 20px;
+    }
+
+    .setting-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 14px 0;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+    }
+
+    .setting-row:last-child { border-bottom: none; }
+
+    .setting-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+
+    .ic-blue { background: rgba(59, 130, 246, 0.18); color: #60a5fa; }
+    .ic-purple { background: rgba(168, 85, 247, 0.18); color: #c084fc; }
+    .ic-green { background: rgba(34, 197, 94, 0.18); color: #4ade80; }
+    .ic-yellow { background: rgba(234, 179, 8, 0.18); color: #facc15; }
+    .ic-red { background: rgba(244, 63, 94, 0.18); color: #fb7185; }
+    .ic-cyan { background: rgba(6, 182, 212, 0.18); color: #22d3ee; }
+
+    .setting-text { flex: 1; }
+    .setting-text h3 { font-size: 15px; font-weight: 600; margin-bottom: 2px; }
+    .setting-text p { font-size: 12px; color: var(--muted); line-height: 1.35; }
+
+    .arrow { color: var(--muted); font-size: 18px; }
+
+    /* Toggle Switch */
+    .switch {
+      position: relative;
+      width: 46px;
+      height: 26px;
+      flex-shrink: 0;
+    }
+
+    .switch input { opacity: 0; width: 0; height: 0; }
+
+    .slider {
+      position: absolute;
+      inset: 0;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      transition: var(--trans);
+      cursor: pointer;
+    }
+
+    .slider::before {
+      content: "";
+      position: absolute;
+      height: 20px;
+      width: 20px;
+      left: 2px;
+      top: 2px;
+      background: #fff;
+      border-radius: 50%;
+      transition: var(--trans);
+    }
+
+    .switch input:checked + .slider {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .switch input:checked + .slider::before {
+      transform: translateX(20px);
+    }
+
+    /* Support Box */
+    .support-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .support-btn {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 12px;
+      border-radius: 14px;
+      text-align: center;
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    /* Footer */
+    .footer-links {
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+      margin: 12px 0 24px;
+      line-height: 1.8;
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 32px);
+      max-width: 448px;
+      background: rgba(22, 22, 34, 0.88);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 8px 6px;
+      z-index: 100;
+    }
+
+    body.theme-light .bottom-nav { background: rgba(255, 255, 255, 0.9); }
+
+    .nav-item {
+      background: none;
+      border: none;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 500;
+      cursor: pointer;
+      padding: 6px 0;
+    }
+
+    .nav-item.active { color: var(--accent); }
+    .nav-item span.ico { font-size: 18px; }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      top: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--accent);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 500;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+      z-index: 200;
+    }
+
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+
+  <div class="toast" id="toast">Saved!</div>
+
+  <div class="app-container">
+    <!-- HOME VIEW -->
+    <section id="view-home" class="view active">
+      <div class="top-bar">
+        <div class="brand">
+          <div class="brand-icon">🖼️</div>
+          <span>Rahul Wallpaper</span>
+        </div>
+        <button class="icon-btn" onclick="openTab('settings')" title="Settings">⚙️</button>
+      </div>
+
+      <div class="search-box">
+        <span>🔍</span>
+        <input type="text" id="searchInput" placeholder="Search wallpapers..." oninput="renderGrid()" />
+      </div>
+
+      <div class="chips" id="categoryChips">
+        <button class="chip active" onclick="setCategory('All', this)">All</button>
+        <button class="chip" onclick="setCategory('Nature', this)">Nature</button>
+        <button class="chip" onclick="setCategory('Abstract', this)">Abstract</button>
+        <button class="chip" onclick="setCategory('Dark', this)">Dark</button>
+        <button class="chip" onclick="setCategory('Art', this)">Art</button>
+      </div>
+
+      <input type="file" id="fileUpload" accept="image/*" hidden onchange="handleUpload(event)" />
+      <button class="add-btn" onclick="document.getElementById('fileUpload').click()">+ Add Wallpaper</button>
+
+      <div class="grid" id="wallpaperGrid"></div>
+    </section>
+
+    <!-- FAVORITES VIEW -->
+    <section id="view-favorites" class="view">
+      <div class="top-bar">
+        <div class="brand"><span>❤️ Favorites</span></div>
+      </div>
+      <div class="grid" id="favGrid"></div>
+    </section>
+
+    <!-- SETTINGS VIEW -->
+    <section id="view-settings" class="view">
+      <div class="settings-header">
+        <button class="icon-btn" onclick="openTab('home')">←</button>
+        <h1>Settings</h1>
+      </div>
+
+      <div class="quick-pills">
+        <button class="pill-btn pill-share" onclick="shareApp()">🔗 Share</button>
+        <button class="pill-btn pill-rate" onclick="showToast('Thanks for rating 5★!')">⭐ Rate</button>
+        <button class="pill-btn pill-contact" onclick="window.location.href='mailto:rahulgnadh@gmail.com'">✉️ Contact</button>
+      </div>
+
+      <button class="google-btn" id="googleSignBtn" onclick="toggleSignIn()">
+        <span>🟢</span> <span id="googleBtnText">Sign in with Google</span>
+      </button>
+
+      <div class="section-title">Appearance</div>
+      <div class="settings-card">
+        <div class="setting-row" onclick="cycleTheme()">
+          <div class="setting-icon ic-blue">🎨</div>
+          <div class="setting-text">
+            <h3>App Theme</h3>
+            <p id="themeLabel">Dark</p>
+          </div>
+          <div class="arrow">›</div>
+        </div>
+
+        <div class="setting-row" onclick="toggleSeasonal()">
+          <div class="setting-icon ic-purple">✨</div>
+          <div class="setting-text">
+            <h3>Seasonal theme</h3>
+            <p id="seasonalLabel">Seasonal (Auto) • Christmas is on</p>
+          </div>
+          <div class="arrow">›</div>
+        </div>
+
+        <div class="setting-row" onclick="cycleLanguage()">
+          <div class="setting-icon ic-green">🌐</div>
+          <div class="setting-text">
+            <h3>App language</h3>
+            <p id="langLabel">Current language: Default</p>
+          </div>
+          <div class="arrow">›</div>
+        </div>
+
+        <div class="setting-row">
+          <div class="setting-icon ic-yellow">🌙</div>
+          <div class="setting-text">
+            <h3>AMOLED Black</h3>
+            <p>Enable AMOLED Black background.</p>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="amoledToggle" onchange="saveSetting('amoled', this.checked)" />
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="setting-row">
+          <div class="setting-icon ic-purple">🖌️</div>
+          <div class="setting-text">
+            <h3>Material You</h3>
+            <p>Match the app to your phone's wallpaper colors. Not used with AMOLED Black or seasonal themes.</p>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="materialToggle" onchange="saveSetting('materialYou', this.checked)" />
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="setting-row">
+          <div class="setting-icon ic-purple">✨</div>
+          <div class="setting-text">
+            <h3>Animations</h3>
+            <p>Disable for better performance.</p>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="animToggle" checked onchange="saveSetting('animations', this.checked)" />
+            <span class="slider"></span>
+          </label>
+        </div>
+      </div>
+
+      <div class="settings-card" style="padding: 16px;">
+        <h3 style="font-size: 16px; margin-bottom: 4px;">Having trouble with the app?</h3>
+        <p style="font-size: 12px; color: var(--muted);">Reach out through any of the channels below.</p>
+        <div class="support-grid">
+          <a href="mailto:rahulgnadh@gmail.com" class="support-btn">✉️ Email</a>
+          <a href="https://x.com" target="_blank" class="support-btn">𝕏 X</a>
+        </div>
+      </div>
+
+      <div class="section-title">Storage</div>
+      <div class="settings-card">
+        <div class="setting-row">
+          <div class="setting-icon ic-red">📶</div>
+          <div class="setting-text">
+            <h3>Download Wallpapers on Wi-Fi Only</h3>
+            <p>Disable to use mobile data too.</p>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="wifiToggle" onchange="saveSetting('wifiOnly', this.checked)" />
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="setting-row" onclick="showToast('Folder: Pictures/RahulWalls')">
+          <div class="setting-icon ic-cyan">📥</div>
+          <div class="setting-text">
+            <h3>Wallpapers Saved To</h3>
+            <p>Pictures/RahulWalls (public gallery folder)</p>
+          </div>
+          <div class="arrow">›</div>
+        </div>
+      </div>
+
+      <div class="section-title">Notifications</div>
+      <div class="settings-card">
+        <div class="setting-row">
+          <div class="setting-icon ic-red">🔔</div>
+          <div class="setting-text">
+            <h3>Allow Notifications</h3>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="notifToggle" checked onchange="saveSetting('notifications', this.checked)" />
+            <span class="slider"></span>
+          </label>
+        </div>
+      </div>
+
+      <div class="section-title">Account & Sync</div>
+      <div class="settings-card">
+        <div class="setting-row" onclick="toggleSignIn()">
+          <div class="setting-icon ic-yellow">G</div>
+          <div class="setting-text">
+            <h3 id="accountTitle">Sign in</h3>
+            <p id="accountSub">Sign in to save your favorites across devices</p>
+          </div>
+          <div class="arrow">›</div>
+        </div>
+      </div>
+
+      <div class="section-title">About</div>
+      <div class="settings-card">
+        <div class="setting-row" onclick="showToast('Community link coming soon!')">
+          <div class="setting-icon ic-blue">ℹ️</div>
+          <div class="setting-text">
+            <h3>Community</h3>
+          </div>
+          <div class="arrow">›</div>
+        </div>
+
+        <div class="setting-row" onclick="showToast('Rahul Wallpaper v3.3.4 (422)')">
+          <div class="setting-icon ic-green">📱</div>
+          <div class="setting-text">
+            <h3>Rahul Wallpaper</h3>
+            <p>v3.3.4 (422)</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer-links">
+        Privacy Policy • Terms of Use<br />
+        © 2026 Rahul Wallpaper. All rights reserved.
+      </div>
+    </section>
+  </div>
+
+  <!-- Bottom Nav -->
+  <nav class="bottom-nav">
+    <button class="nav-item active" id="nav-home" onclick="openTab('home')">
+      <span class="ico">🏠</span><span>Home</span>
+    </button>
+    <button class="nav-item" id="nav-explore" onclick="openTab('home')">
+      <span class="ico">🧭</span><span>Explore</span>
+    </button>
+    <button class="nav-item" id="nav-favorites" onclick="openTab('favorites')">
+      <span class="ico">❤️</span><span>Favorites</span>
+    </button>
+    <button class="nav-item" id="nav-settings" onclick="openTab('settings')">
+      <span class="ico">⚙️</span><span>Settings</span>
+    </button>
+  </nav>
+
+  <script>
+    const defaultWallpapers = [
+      { id: 1, title: "Green Road", category: "Nature", res: "1868×4000 • 4K", url: "https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=600" },
+      { id: 2, title: "Abstract Wave", category: "Abstract", res: "1885×4096 • 4K", url: "https://images.unsplash.com/photo-1557683316-973673baf926?w=600" },
+      { id: 3, title: "Night Lights", category: "Dark", res: "HD • 2K", url: "https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=600" },
+      { id: 4, title: "Blue Art", category: "Art", res: "HD • 2K", url: "https://images.unsplash.com/photo-1579783902614-a3fb3927b6a5?w=600" }
+    ];
+
+    let wallpapers = JSON.parse(localStorage.getItem("rw_walls")) || defaultWallpapers;
+    let favorites = JSON.parse(localStorage.getItem("rw_favs")) || [];
+    let settings = JSON.parse(localStorage.getItem("rw_settings")) || {
+      theme: "Dark",
+      amoled: false,
+      materialYou: false,
+      animations: true,
+      wifiOnly: false,
+      notifications: true,
+      seasonal: true,
+      language: "Default",
+      signedIn: false
+    };
+
+    let currentCategory = "All";
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      setTimeout(() => t.classList.remove("show"), 2000);
+    }
+
+    function openTab(tab) {
+      document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+      document.querySelectorAll(".nav-item").forEach(n => n.classList.remove("active"));
+      document.getElementById(`view-${tab}`).classList.add("active");
+      const nav = document.getElementById(`nav-${tab}`);
+      if (nav) nav.classList.add("active");
+      if (tab === "favorites") renderFavs();
+      window.scrollTo(0, 0);
+    }
+
+    function setCategory(cat, el) {
+      currentCategory = cat;
+      document.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
+      el.classList.add("active");
+      renderGrid();
+    }
+
+    function toggleFav(id) {
+      if (favorites.includes(id)) {
+        favorites = favorites.filter(f => f !== id);
+        showToast("Removed from Favorites");
+      } else {
+        favorites.push(id);
+        showToast("Added to Favorites ❤️");
+      }
+      localStorage.setItem("rw_favs", JSON.stringify(favorites));
+      renderGrid();
+      renderFavs();
+    }
+
+    function createCard(w) {
+      const liked = favorites.includes(w.id);
+      return `
+        <div class="card">
+          <img src="${w.url}" alt="${w.title}" loading="lazy" />
+          <button class="fav-btn ${liked ? 'liked' : ''}" onclick="toggleFav(${w.id})">${liked ? '♥' : '♡'}</button>
+          <div class="badge">${w.res}</div>
+        </div>`;
+    }
+
+    function renderGrid() {
+      const q = document.getElementById("searchInput").value.toLowerCase();
+      const filtered = wallpapers.filter(w =>
+        (currentCategory === "All" || w.category === currentCategory) &&
+        w.title.toLowerCase().includes(q)
+      );
+      document.getElementById("wallpaperGrid").innerHTML = filtered.map(createCard).join("");
+    }
+
+    function renderFavs() {
+      const list = wallpapers.filter(w => favorites.includes(w.id));
+      document.getElementById("favGrid").innerHTML = list.length
+        ? list.map(createCard).join("")
+        : `<p style="color:var(--muted); grid-column:1/-1; text-align:center; padding:40px 0;">No favorites yet.</p>`;
+    }
+
+    function handleUpload(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        wallpapers.unshift({
+          id: Date.now(),
+          title: file.name.replace(/\.[^/.]+$/, ""),
+          category: "All",
+          res: "Custom",
+          url: reader.result
+        });
+        localStorage.setItem("rw_walls", JSON.stringify(wallpapers));
+        renderGrid();
+        showToast("Wallpaper added!");
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function applySettings() {
+      document.body.classList.toggle("theme-light", settings.theme === "Light" && !settings.amoled);
+      document.body.classList.toggle("theme-amoled", settings.amoled);
+      document.body.classList.toggle("no-anim", !settings.animations);
+
+      document.getElementById("themeLabel").textContent = settings.theme;
+      document.getElementById("langLabel").textContent = "Current language: " + settings.language;
+      document.getElementById("seasonalLabel").textContent = settings.seasonal
+        ? "Seasonal (Auto) • Christmas is on"
+        : "Seasonal theme is off";
+
+      document.getElementById("amoledToggle").checked = settings.amoled;
+      document.getElementById("materialToggle").checked = settings.materialYou;
+      document.getElementById("animToggle").checked = settings.animations;
+      document.getElementById("wifiToggle").checked = settings.wifiOnly;
+      document.getElementById("notifToggle").checked = settings.notifications;
+
+      document.getElementById("googleBtnText").textContent = settings.signedIn ? "Signed in as Rahul" : "Sign in with Google";
+      document.getElementById("accountTitle").textContent = settings.signedIn ? "Rahul (Synced)" : "Sign in";
+      document.getElementById("accountSub").textContent = settings.signedIn ? "Your favorites are backed up" : "Sign in to save your favorites across devices";
+    }
+
+    function saveSetting(key, val) {
+      settings[key] = val;
+      localStorage.setItem("rw_settings", JSON.stringify(settings));
+      applySettings();
+      showToast("Setting updated");
+    }
+
+    function cycleTheme() {
+      settings.theme = settings.theme === "Dark" ? "Light" : "Dark";
+      saveSetting("theme", settings.theme);
+    }
+
+    function toggleSeasonal() {
+      saveSetting("seasonal", !settings.seasonal);
+    }
+
+    function cycleLanguage() {
+      const langs = ["Default", "Malayalam", "English"];
+      const next = (langs.indexOf(settings.language) + 1) % langs.length;
+      saveSetting("language", langs[next]);
+    }
+
+    function toggleSignIn() {
+      saveSetting("signedIn", !settings.signedIn);
+    }
+
+    function shareApp() {
+      if (navigator.share) {
+        navigator.share({ title: "Rahul Wallpaper", url: window.location.href });
+      } else {
+        navigator.clipboard.writeText(window.location.href);
+        showToast("App link copied!");
+      }
+    }
+
+    applySettings();
+    renderGrid();
+  </script>
+</body>
+</html>
